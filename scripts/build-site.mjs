@@ -75,8 +75,12 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .muted{color:var(--muted)}
 `;
 
-const footer = `<footer><p>&copy; 2026 Rollo Project &middot; Uruguay</p>
-<p><a href="/privacy">Privacidad</a> &middot; <a href="/terms">T&eacute;rminos</a> &middot; <a href="/support">Soporte</a></p></footer>`;
+// Who provides the service; shown only on the landing.
+const provider = `
+<p>Rollo Project es un servicio de Fraga Mailhos Juan Ignacio, RUT&nbsp;220129690012 &middot; Montevideo, Uruguay &middot; <a href="tel:+59898270620">098&nbsp;270&nbsp;620</a> &middot; <a href="mailto:hello@rolloproject.com">hello@rolloproject.com</a></p>`;
+
+const footer = (extra = "") => `<footer><p>&copy; 2026 Rollo Project &middot; Uruguay</p>
+<p><a href="/privacy">Privacidad</a> &middot; <a href="/terms">T&eacute;rminos</a> &middot; <a href="/support">Soporte</a></p>${extra}</footer>`;
 
 const beacon = CF_ANALYTICS_TOKEN
   ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_ANALYTICS_TOKEN })}'></script>\n`
@@ -93,7 +97,7 @@ const qrSvg = (url) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="112" height="112" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 };
 
-const page = ({ title, description, body, header = true, head = "", css: styles = css, wide = false, analytics = true }) => `<!doctype html>
+const page = ({ title, description, body, header = true, head = "", css: styles = css, wide = false, analytics = true, footerExtra = "" }) => `<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -110,7 +114,7 @@ ${header ? `<header class="top"><a href="/">${logo(28)}<span>Rollo Project</span
 <main>
 ${body}
 </main>
-${footer}
+${footer(footerExtra)}
 </div>
 ${analytics ? beacon : ""}</body>
 </html>
@@ -142,6 +146,7 @@ write("index.html", page({
   head: home.head,
   css: homeCss,
   wide: true,
+  footerExtra: provider,
 }));
 await build({
   entryPoints: [join(root, "scripts", "site", "motion-entry.mjs")],
