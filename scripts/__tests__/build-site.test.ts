@@ -114,8 +114,18 @@ describe("footer", () => {
     for (const page of ["index.html", "support/index.html", "privacy/index.html", "terms/index.html", "friends/index.html"]) {
       const footer = readFileSync(join(dist, page), "utf8").match(/<footer>[\s\S]*?<\/footer>/)?.[0];
       expect(footer).toContain("&copy; 2026 Rollo Project");
-      expect(footer).not.toContain("Fraga");
+      if (page !== "index.html") expect(footer).not.toContain("Fraga");
     }
+  });
+
+  it("the landing identifies who provides the service", () => {
+    const footer = readFileSync(join(dist, "index.html"), "utf8").match(/<footer>[\s\S]*?<\/footer>/)?.[0] ?? "";
+    const text = footer.replace(/<[^>]+>/g, "").replaceAll("&middot;", "·").replaceAll("&nbsp;", " ");
+    expect(text).toContain(
+      "Rollo Project es un servicio de Fraga Mailhos Juan Ignacio, RUT 220129690012 · Montevideo, Uruguay · 098 270 620 · hello@rolloproject.com",
+    );
+    expect(footer).toContain('href="tel:+59898270620"');
+    expect(footer).toContain('href="mailto:hello@rolloproject.com"');
   });
 });
 
